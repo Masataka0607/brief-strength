@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ブリーフ・ストレングス尺度 診断テスト</title>
+    <meta name="description" content="あなたの30の強みと支援資源を測定する心理テスト。コーチング心理学・ポジティブ心理学に基づく自己理解ツール。">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'BIZ UDPGothic', sans-serif;
+            background-color: #f8fafc; /* Slate-50 */
+            color: #334155; /* Slate-700 */
+        }
+
+        /* Custom Radio Button Styling */
+        .rating-group {
+            display: flex;
+            justify-content: space-between;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        .rating-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            position: relative;
+        }
+        .rating-input {
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            border: 2px solid #cbd5e1;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+            background-color: white;
+            margin-bottom: 4px;
+        }
+        .rating-input:checked {
+            border-color: #3b82f6; /* Blue-500 */
+            background-color: #3b82f6;
+            transform: scale(1.1);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        .rating-input:checked::after {
+            content: '';
+            display: block;
+            width: 10px;
+            height: 10px;
+            background-color: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .rating-label {
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #64748b;
+        }
+
+        /* Animation */
+        .fade-in { animation: fadeIn 0.6s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake { 10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); } }
+
+        /* Highlight for unanswered */
+        .unanswered {
+            background-color: #fef2f2;
+            border: 1px solid #fca5a5;
+            border-radius: 0.5rem;
+        }
+
+        /* Print adjustments */
+        @media print {
+            body { background: white; }
+            .no-print { display: none; }
+            .page-break { page-break-before: always; }
+            .shadow-2xl { box-shadow: none; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <header class="bg-gradient-to-r from-blue-700 to-indigo-800 text-white shadow-lg">
+        <div class="max-w-5xl mx-auto px-4 py-6">
+            <h1 class="text-2xl md:text-3xl font-bold text-center">ブリーフ・ストレングス尺度 (Brief Strength Scale)</h1>
+            <p class="text-center text-blue-100 text-sm mt-2">自己の強みと支援資源を可視化する心理テスト</p>
+        </div>
+    </header>
+
+    <main class="flex-grow p-4 md:p-8">
+        
+        <section id="intro-section" class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl p-6 md:p-10 fade-in">
+            
+            <div class="mb-8">
+                <h2 class="text-xl font-bold text-blue-800 border-l-4 border-blue-500 pl-3 mb-3">テストの概要</h2>
+                <p class="text-gray-700 leading-relaxed mb-4">
+                    この尺度は、あなたが持つ**30種類の異なる強み（ストレングス）や支援資源**を測定し、ウェルビーイング（幸福）を高めるための自己理解ツールです。
+                    性格的な強みだけでなく、技術、経験、ネットワークなどの実用的な資源も含んでいます。
+                </p>
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-900">
+                    <strong>✨ ポジティブ心理学に基づくアプローチ</strong><br>
+                    このテストはコーチング心理学・ポジティブ心理学に基づいており、すべての回答に対してポジティブなフィードバックを提供します。点数の高低で優劣をつけるのではなく、「自分の特性をどう活かすか」に焦点を当てています。
+                </div>
+            </div>
+
+            <div class="mb-8">
+                <h3 class="font-bold text-gray-800 mb-2">回答方法</h3>
+                <p class="text-sm text-gray-600 mb-4">以下の各項目について、現在のあなたに最も当てはまる番号を選択してください。</p>
+                
+                <div class="flex justify-between max-w-md mx-auto text-center text-xs md:text-sm bg-gray-50 p-3 rounded-lg border">
+                    <div class="w-1/5 text-gray-500"><span class="block text-lg font-bold text-gray-700">1</span>全く<br>当てはまらない</div>
+                    <div class="w-1/5 text-gray-500"><span class="block text-lg font-bold text-gray-700">2</span>少し<br>当てはまらない</div>
+                    <div class="w-1/5 text-gray-500"><span class="block text-lg font-bold text-gray-700">3</span>どちらとも<br>いえない</div>
+                    <div class="w-1/5 text-gray-500"><span class="block text-lg font-bold text-gray-700">4</span>少し<br>当てはまる</div>
+                    <div class="w-1/5 text-gray-500"><span class="block text-lg font-bold text-gray-700">5</span>とても<br>当てはまる</div>
+                </div>
+            </div>
+
+            <form id="assessment-form" class="space-y-6">
+                </form>
+
+            <div id="error-box" class="hidden mt-6 p-4 bg-red-50 text-red-700 border border-red-200 rounded-lg text-center font-bold shake">
+                未回答の項目があります。ハイライトされた箇所をご確認ください。
+            </div>
+
+            <div class="mt-10 text-center">
+                <button type="button" id="submit-btn" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-4 px-12 rounded-full shadow-lg transform transition hover:scale-105">
+                    結果を見る
+                </button>
+            </div>
+        </section>
+
+        <section id="result-section" class="hidden max-w-5xl mx-auto fade-in">
+            
+            <div class="flex flex-wrap justify-end gap-3 mb-6 no-print">
+                <button onclick="downloadCSV()" class="flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-bold shadow transition">
+                    CSV保存
+                </button>
+                <button onclick="downloadPDF()" class="flex items-center px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm font-bold shadow transition">
+                    PDF保存
+                </button>
+                <button onclick="copyToClipboard()" class="flex items-center px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm font-bold shadow transition">
+                    結果をコピー
+                </button>
+            </div>
+
+            <div id="result-content" class="bg-white rounded-2xl shadow-2xl p-6 md:p-12">
+                
+                <h2 class="text-3xl font-bold text-center text-gray-800 mb-2">診断結果レポート</h2>
+                <p class="text-center text-gray-500 mb-8" id="current-date"></p>
+
+                <div class="mb-10 bg-slate-50 rounded-xl p-6 border border-slate-200">
+                    <h3 class="text-lg font-bold text-blue-800 mb-4 text-center">総合的な支援資源スコア</h3>
+                    <div class="relative pt-1 max-w-2xl mx-auto">
+                        <div class="flex mb-2 items-center justify-between">
+                            <div>
+                                <span class="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-blue-600 bg-blue-200">
+                                    Score
+                                </span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-3xl font-bold inline-block text-blue-600" id="total-score-display">0</span>
+                                <span class="text-sm text-gray-500">/ 150点</span>
+                            </div>
+                        </div>
+                        <div class="overflow-hidden h-6 mb-4 text-xs flex rounded-full bg-gray-200 relative">
+                            <div id="score-bar" style="width:0%" class="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-gradient-to-r from-blue-400 to-indigo-600 transition-all duration-1000 ease-out"></div>
+                            <div class="absolute top-0 bottom-0 w-0.5 bg-white opacity-50" style="left: 20%"></div>
+                            <div class="absolute top-0 bottom-0 w-0.5 bg-white opacity-50" style="left: 40%"></div>
+                            <div class="absolute top-0 bottom-0 w-0.5 bg-white opacity-50" style="left: 60%"></div>
+                            <div class="absolute top-0 bottom-0 w-0.5 bg-white opacity-50" style="left: 80%"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-500 font-bold px-1">
+                            <span>かなり低い</span>
+                            <span>低い</span>
+                            <span>普通</span>
+                            <span>高い</span>
+                            <span>かなり高い</span>
+                        </div>
+                        <div class="mt-4 text-center">
+                            <p class="text-lg font-bold" id="score-level-text" style="color: #4f46e5;"></p>
+                        </div>
+                    </div>
+                    <div id="total-analysis-text" class="mt-6 pt-4 border-t border-gray-200 text-sm text-gray-700 leading-relaxed">
+                        </div>
+                </div>
+
+                <hr class="my-8 border-gray-200">
+
+                <div class="mb-10">
+                    <h3 class="text-xl font-bold text-gray-800 border-l-4 border-indigo-500 pl-3 mb-3">今回尺度の意義・測定しているもの</h3>
+                    <div class="bg-indigo-50 p-5 rounded-lg text-sm md:text-base text-gray-700 leading-relaxed space-y-3">
+                        <p>
+                            <strong>ブリーフ・ストレングス尺度</strong>は、個人が持つ多様な「強み」や「資源」を包括的に測定するために開発されました。
+                            この尺度の最大の特徴は、内面的な性格特性（例：好奇心、誠実性）だけでなく、外面的な資源（例：資格、ネットワーク、経済力）も同等に重要な「強み」として扱っている点です。
+                        </p>
+                        <p>
+                            スコアが高いことは、困難に対処し、ウェルビーイング（持続的な幸福）を実現するための「引き出し」が多いことを示唆します。
+                            しかし、スコアが低い項目があっても問題ありません。それは「これから開発できる領域」や「他者の力を借りることで補える領域」を示しています。
+                            この結果を通じて、無意識に使っていた強みを自覚し、より意図的に活用できるようになることが、このテストの目的です。
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mb-12">
+                    <h3 class="text-xl font-bold text-gray-800 border-l-4 border-blue-500 pl-3 mb-3">総合結果：あなたの特徴とパターン</h3>
+                    <div id="pattern-analysis-text" class="text-gray-700 leading-relaxed space-y-4 bg-white p-2"></div>
+                </div>
+
+                <div class="mb-12">
+                    <div class="flex items-center mb-4">
+                        <span class="bg-green-100 text-green-700 p-2 rounded-full mr-3 text-xl">🚀</span>
+                        <h3 class="text-xl font-bold text-green-800">強みを活かすヒント (Top 5)</h3>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-4 ml-1">あなたの主要な強み（コア・ストレングス）です。これらを意識的に使うことで、さらに高いパフォーマンスと幸福感が得られます。</p>
+                    <div id="top5-container" class="grid gap-4">
+                        </div>
+                </div>
+
+                <div class="mb-12">
+                    <div class="flex items-center mb-4">
+                        <span class="bg-orange-100 text-orange-700 p-2 rounded-full mr-3 text-xl">🌱</span>
+                        <h3 class="text-xl font-bold text-orange-800">成長のポイント・潜在的な可能性</h3>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-4 ml-1">相対的にスコアが低かった項目です。これらは「弱点」ではなく、まだ十分に活用されていない「眠れる資源」です。</p>
+                    <div id="bottom5-container" class="grid gap-4">
+                        </div>
+                </div>
+
+                <div class="mb-8 p-6 bg-yellow-50 border border-yellow-200 rounded-xl no-print">
+                    <h3 class="text-lg font-bold text-yellow-800 mb-2">📝 【講座用】振り返りメモ</h3>
+                    <p class="text-sm text-gray-600 mb-3">この結果を見て、新しく発見した自分の強みや、明日から試してみたい小さなアクションを書き出してみましょう。</p>
+                    <textarea class="w-full p-3 border border-yellow-300 rounded-lg focus:ring-2 focus:ring-yellow-400 outline-none h-24 text-sm" placeholder="例：上位の強みである「好奇心」を使って、今週は新しい本を一冊読んでみよう。"></textarea>
+                </div>
+
+                <div class="text-xs text-gray-500 mt-8 border-t pt-4">
+                    <p>※ このテスト結果は自己理解の一つのツールであり、すべてを決定づけるものではありません。結果を参考に、他者との対話や日々の行動を振り返ることが重要です。</p>
+                </div>
+
+                 <div class="mt-6">
+                    <h4 class="text-sm font-bold text-gray-700 mb-2">引用・参考文献</h4>
+                    <ul class="text-xs text-gray-500 list-disc list-inside">
+                        <li>一般社団法人コーチング心理学協会 資料</li>
+                        <li>一般社団法人ポジティブ心理カウンセラー協会 資料</li>
+                        <li>Peterson, C., & Seligman, M. E. P. (2004). Character strengths and virtues: A handbook and classification.</li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t mt-12 py-8">
+        <p class="text-center text-sm text-gray-600">
+            © <a href="https://www.coaching-psych.com/" target="_blank" class="hover:underline text-blue-600">一般社団法人コーチング心理学協会</a> & 
+            © <a href="https://www.positive-counselor.org/" target="_blank" class="hover:underline text-blue-600">一般社団法人ポジティブ心理カウンセラー協会</a> & 
+            © <a href="https://www.sinritest.com" target="_blank" class="hover:underline text-blue-600">ウェルビーイング心理テスト研究所</a>
+        </p>
+    </footer>
+
+    <script>
+        // --- Configuration & Data ---
+        const QUESTIONS = [
+            { id: 'Q01', text: '独自性を持ち，創造力を実際に活用できる', factor: '創造性', m: 4.0, sd: 1.0 },
+            { id: 'Q02', text: '様々なことに興味・関心を持ち，好奇心を活用できる', factor: '好奇心', m: 4.0, sd: 1.0 },
+            { id: 'Q03', text: '学ぶことが好きであり，学習したことを活用できる', factor: '学習意欲', m: 4.0, sd: 1.0 },
+            { id: 'Q04', text: '困難なことがあっても，経験や知識を生かして臨機応変に行動できる', factor: '柔軟な判断・思考', m: 4.0, sd: 1.0 },
+            { id: 'Q05', text: '様々な知識を持っており，知識を活用できる', factor: '大局観', m: 4.0, sd: 1.0 },
+            { id: 'Q06', text: '自分の信念を貫き，勇敢に行動できる', factor: '勇敢さ', m: 4.0, sd: 1.0 },
+            { id: 'Q07', text: '物事は忍耐強く，最後まで終わらせることができる', factor: '忍耐力', m: 4.0, sd: 1.0 },
+            { id: 'Q08', text: '物事に対して誠実に取り組み，誠実に行動できる', factor: '誠実性', m: 4.0, sd: 1.0 },
+            { id: 'Q09', text: '熱意を持って，活発的に行動できる', factor: '熱意', m: 4.0, sd: 1.0 },
+            { id: 'Q10', text: '他の人に愛情を与えること，他の人から愛情を受け取ることが素直にできる', factor: '愛情', m: 4.0, sd: 1.0 },
+            { id: 'Q11', text: '親切な対応ができ，人が困っていたら，積極的に支援できる', factor: '親切さ', m: 4.0, sd: 1.0 },
+            { id: 'Q12', text: '様々な人の気持ちが理解でき，人とのやり取りがうまくできる', factor: '社会的知能', m: 4.0, sd: 1.0 },
+            { id: 'Q13', text: '他人とチームを組んで活動することで，より成果を高められる', factor: 'チームワーク', m: 4.0, sd: 1.0 },
+            { id: 'Q14', text: 'フェア（公平）な精神をもって，人に接することができる', factor: '公平さ', m: 4.0, sd: 1.0 },
+            { id: 'Q15', text: 'リーダーシップを発揮して，グループの目標達成や人間関係を調整できる', factor: 'リーダーシップ', m: 4.0, sd: 1.0 },
+            { id: 'Q16', text: '他人の失敗に対して寛大であり，相手を許せる', factor: '寛大さ・許容', m: 4.0, sd: 1.0 },
+            { id: 'Q17', text: '他人からの意見を素直に受け入れるなど，謙虚に対応できる', factor: '謙虚さ', m: 4.0, sd: 1.0 },
+            { id: 'Q18', text: '物事を台無しにしないように慎重に進められる', factor: '思慮深さ', m: 3.0, sd: 1.0 },
+            { id: 'Q19', text: '自分自身を統制して，最適な状況を作り出せる', factor: '自己統制', m: 3.0, sd: 1.0 },
+            { id: 'Q20', text: '自然や美しさなどの本質を見極め，感動や楽しみを見いだせる', factor: '審美性', m: 3.0, sd: 1.0 },
+            { id: 'Q21', text: '感謝できることに気づき，感謝を行動で示せる', factor: '感謝', m: 3.0, sd: 1.0 },
+            { id: 'Q22', text: '希望を見つけ，未来に向けて希望を構築できる', factor: '希望', m: 3.0, sd: 1.0 },
+            { id: 'Q23', text: '楽しいことを考え，人を楽しませることができる', factor: 'ユーモア', m: 3.0, sd: 1.0 },
+            { id: 'Q24', text: '瞑想や祈りをしたりして，精神性を高められる', factor: 'スピリチュアル', m: 3.0, sd: 1.0 },
+            { id: 'Q25', text: '経済的に自立し，経済的な貢献ができる', factor: '経済力', m: 3.0, sd: 1.0 },
+            { id: 'Q26', text: '強みとなる資格を持っており，資格を活かせる', factor: '資格', m: 3.0, sd: 1.0 },
+            { id: 'Q27', text: '様々な経験をもっており，経験を活用できる', factor: '経験', m: 3.0, sd: 1.0 },
+            { id: 'Q28', text: '様々な人と連携し，人脈ネットワークを活かせる', factor: '人的ネットワーク', m: 3.0, sd: 1.0 },
+            { id: 'Q29', text: '専門的な技術を持っており，技術を活かせる', factor: '技術', m: 3.0, sd: 1.0 },
+            { id: 'Q30', text: '優れた賞を持っており，優れた賞を活かせる', factor: '賞', m: 2.0, sd: 1.0 }
+        ];
+
+        const TOTAL_STATS = { m: 102, sd: 19 };
+
+        // --- Initialization ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderQuestions();
+            document.getElementById('current-date').textContent = new Date().toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('submit-btn').addEventListener('click', calculateAndShowResults);
+        });
+
+        function renderQuestions() {
+            const form = document.getElementById('assessment-form');
+            QUESTIONS.forEach((q, index) => {
+                const div = document.createElement('div');
+                div.className = "bg-white p-4 rounded-lg border border-gray-100 shadow-sm question-card transition duration-300 hover:shadow-md";
+                div.setAttribute('data-qid', q.id);
+                
+                div.innerHTML = `
+                    <p class="font-bold text-gray-800 mb-3"><span class="text-blue-600 mr-2">Q${index + 1}.</span>${q.text}</p>
+                    <div class="rating-group">
+                        ${[1, 2, 3, 4, 5].map(val => `
+                            <label class="rating-item">
+                                <input type="radio" name="${q.id}" value="${val}" class="rating-input">
+                                <span class="rating-label">${val}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+                form.appendChild(div);
+            });
+        }
+
+        // --- Calculation Logic ---
+
+        function calculateAndShowResults() {
+            // 1. Validation
+            const cards = document.querySelectorAll('.question-card');
+            let hasError = false;
+            let firstError = null;
+            const answers = {};
+
+            cards.forEach(card => {
+                const qid = card.getAttribute('data-qid');
+                const selected = document.querySelector(`input[name="${qid}"]:checked`);
+                if (!selected) {
+                    card.classList.add('unanswered');
+                    hasError = true;
+                    if (!firstError) firstError = card;
+                } else {
+                    card.classList.remove('unanswered');
+                    answers[qid] = parseInt(selected.value);
+                }
+            });
+
+            if (hasError) {
+                document.getElementById('error-box').classList.remove('hidden');
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            document.getElementById('error-box').classList.add('hidden');
+
+            // 2. Calculate Scores & Z-Scores
+            let totalScore = 0;
+            const processedResults = QUESTIONS.map(q => {
+                const score = answers[q.id];
+                totalScore += score;
+                
+                // Z-score = (Score - Mean) / SD
+                const zScore = (score - q.m) / q.sd;
+
+                return {
+                    ...q,
+                    score: score,
+                    zScore: zScore
+                };
+            });
+
+            // 3. Sorting Logic: Score (Desc) -> Z-Score (Desc)
+            processedResults.sort((a, b) => {
+                if (b.score !== a.score) {
+                    return b.score - a.score;
+                }
+                return b.zScore - a.zScore;
+            });
+
+            // 4. Render UI
+            renderTotalScore(totalScore);
+            renderRankings(processedResults);
+            renderPatternAnalysis(totalScore, processedResults);
+
+            // 5. Transition
+            document.getElementById('intro-section').classList.add('hidden');
+            const resultSection = document.getElementById('result-section');
+            resultSection.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- Rendering Functions ---
+
+        function renderTotalScore(score) {
+            document.getElementById('total-score-display').textContent = score;
+            
+            const m = TOTAL_STATS.m;
+            const sd = TOTAL_STATS.sd;
+            let level = '';
+            let color = '';
+            let width = 0;
+            let detailMsg = '';
+
+            if (score >= m + 1.5 * sd) { 
+                level = 'かなり高い'; color = '#dc2626'; width = 95; 
+                detailMsg = `あなたの総合的な強みと支援資源は<strong>非常に豊富</strong>です。困難な状況でも活用できるリソースが多く、高いレジリエンス（回復力）を持っている状態と言えます。この豊富な資源を自分だけでなく、他者や社会のために使うことで、さらに充実感が高まるでしょう。`;
+            }
+            else if (score >= m + 0.5 * sd) { 
+                level = '高い'; color = '#ea580c'; width = 75; 
+                detailMsg = `あなたの総合的な強みと支援資源は<strong>高いレベル</strong>にあります。日々の課題に対して前向きに取り組み、多くの場面で自分の力を発揮できている状態です。自信を持って、現在の取り組みを継続してください。`;
+            }
+            else if (score >= m - 0.5 * sd) { 
+                level = '普通'; color = '#059669'; width = 50; 
+                detailMsg = `あなたの総合的な強みと支援資源は<strong>バランスの取れた標準的な範囲</strong>にあります。極端な偏りがなく、状況に応じて柔軟に対応できる安定感があります。今後は「特定の強み」を意図的に伸ばすことで、さらなる個性が輝くでしょう。`;
+            }
+            else if (score >= m - 1.5 * sd) { 
+                level = '低い'; color = '#2563eb'; width = 25; 
+                detailMsg = `現在のスコアはやや控えめですが、これは<strong>自己評価が慎重である</strong>か、あるいは<strong>まだ自分の強みに気づいていない可能性</strong>があります。強みがないのではなく、「眠っている」状態です。この結果をきっかけに、小さな成功体験を再評価してみましょう。`;
+            }
+            else { 
+                level = 'かなり低い'; color = '#4c1d95'; width = 10; 
+                detailMsg = `スコアは低めに表れていますが、心配する必要はありません。これはあなたが現在、自分に対して<strong>非常に謙虚</strong>であるか、あるいは<strong>変化の最中にいる</strong>可能性があります。低いスコアは「これからの伸びしろが最大である」ことを意味します。まずは自分に優しくすることから始めましょう。`;
+            }
+
+            document.getElementById('score-level-text').textContent = `判定：${level}`;
+            document.getElementById('score-level-text').style.color = color;
+            document.getElementById('score-bar').style.width = `${width}%`;
+            document.getElementById('total-analysis-text').innerHTML = detailMsg;
+        }
+
+        function renderRankings(sortedData) {
+            const top5 = sortedData.slice(0, 5);
+            const bottom5 = sortedData.slice(sortedData.length - 5).reverse(); // Lowest first
+
+            // Helper to generate detailed advice
+            const createAdviceCard = (item, type) => {
+                let titleHtml = '';
+                let bodyHtml = '';
+                let actionHtml = '';
+                const score = item.score;
+                
+                if (type === 'high') {
+                    titleHtml = `<h4 class="text-lg font-bold text-green-800 flex justify-between">${item.factor} <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-sm">Score: ${score}</span></h4>`;
+                    
+                    // Generate dynamic advice based on factor name (simplified logic for variety)
+                    const commonAdvice = `「${item.factor}」は、あなたが自然体で発揮できる強力な武器です。`;
+                    bodyHtml = `<p class="text-gray-700 text-sm mt-2 mb-2">${commonAdvice} 意識しなくてもできてしまうことこそ、最大の才能です。この強みを使っている時、あなたは疲れを感じにくく、むしろエネルギーが湧いてくるはずです。</p>`;
+                    actionHtml = `
+                        <div class="bg-green-50 p-3 rounded text-sm border border-green-100 mt-2">
+                            <p class="font-bold text-green-800 mb-1">💡 強みを活かすヒント</p>
+                            <p class="text-gray-600">今週、この「${item.factor}」を普段より意識的に、少し新しい方法で使ってみませんか？ 例えば、誰かのためにこの力を使うとしたら、何ができそうですか？</p>
+                        </div>`;
+
+                } else {
+                    titleHtml = `<h4 class="text-lg font-bold text-orange-800 flex justify-between">${item.factor} <span class="bg-orange-100 text-orange-800 px-2 py-1 rounded text-sm">Score: ${score}</span></h4>`;
+                    
+                    const commonAdvice = `「${item.factor}」は、まだ十分に活用されていない、成長の余地がある領域です。`;
+                    bodyHtml = `<p class="text-gray-700 text-sm mt-2 mb-2">${commonAdvice} スコアが低いことは「できない」ことではありません。必要性を感じていないか、謙虚に評価しているだけかもしれません。</p>`;
+                    actionHtml = `
+                        <div class="bg-orange-50 p-3 rounded text-sm border border-orange-100 mt-2">
+                            <p class="font-bold text-orange-800 mb-1">🌱 成長のポイント</p>
+                            <p class="text-gray-600">もし「${item.factor}」を少しだけ高めたいなら、まずはハードルを極端に下げてみましょう。あるいは、この分野が得意なパートナーを見つけ、助けを求めることも立派な戦略です。</p>
+                        </div>`;
+                }
+
+                return `
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition">
+                        ${titleHtml}
+                        ${bodyHtml}
+                        ${actionHtml}
+                    </div>
+                `;
+            };
+
+            document.getElementById('top5-container').innerHTML = top5.map(item => createAdviceCard(item, 'high')).join('');
+            document.getElementById('bottom5-container').innerHTML = bottom5.map(item => createAdviceCard(item, 'low')).join('');
+        }
+
+        function renderPatternAnalysis(totalScore, sortedData) {
+            const highCount = sortedData.filter(i => i.score >= 4).length;
+            const lowCount = sortedData.filter(i => i.score <= 2).length;
+            
+            let title = '';
+            let content = '';
+            let question = '';
+
+            if (highCount >= 20) {
+                title = '全体的ハイスコア型（多才なエネルギー）';
+                content = '多くの強みが高いレベルで機能しており、非常にエネルギーに満ちた状態です。多様な資源を持っていますが、全てを同時に使おうとすると疲弊するかもしれません。';
+                question = '今、一番使っていて「ワクワクする」強みはどれですか？まずはそれに集中してみましょう。';
+            } else if (lowCount >= 20) {
+                title = '全体的穏やか型（慎重・謙虚な姿勢）';
+                content = '全体的に控えめなスコアですが、これは自己評価の謙虚さや、慎重な姿勢の表れかもしれません。あるいは、まだ自分の強みに気づいていない可能性もあります。「これから発見できる宝物が多い」状態です。';
+                question = 'もし、他人があなたを褒めてくれるとしたら、どの点を褒めてくれそうですか？';
+            } else if (Math.abs(sortedData[0].score - sortedData[29].score) <= 1) {
+                 title = 'バランス型（安定した基盤）';
+                 content = '突出した項目や極端に低い項目が少なく、全体的にバランスが取れています。どのような状況にも柔軟に対応できる安定感があります。';
+                 question = '今の生活に「アクセント」を加えるために、どの強みを少し強めてみたいですか？';
+            } else {
+                title = '突出特性型（鋭い強みを持つ）';
+                content = `「${sortedData[0].factor}」や「${sortedData[1].factor}」などが特に際立っています。あなたは自分の得意なスタイルを確立しているようです。突出した強みは、困難を突破する大きな武器になります。`;
+                question = 'あなたの得意な強みを使って、最近誰かを笑顔にできた場面はありますか？';
+            }
+
+            const html = `
+                <div class="bg-blue-50 p-6 rounded-xl border border-blue-100">
+                    <h4 class="font-bold text-blue-900 text-lg mb-3">あなたの傾向：${title}</h4>
+                    <p class="text-blue-800 mb-4 text-sm md:text-base">${content}</p>
+                    <div class="bg-white p-4 rounded-lg border border-blue-100">
+                        <p class="font-bold text-indigo-700 text-sm mb-1">✨ あなたへのポジティブな問いかけ</p>
+                        <p class="text-gray-700 italic">「${question}」</p>
+                    </div>
+                </div>
+            `;
+            document.getElementById('pattern-analysis-text').innerHTML = html;
+        }
+
+        // --- Utility Functions ---
+
+        function downloadCSV() {
+            const answers = [];
+            const cards = document.querySelectorAll('.question-card');
+            cards.forEach(card => {
+                const qText = card.querySelector('p').textContent;
+                const val = card.querySelector('input:checked')?.value || '';
+                answers.push(`"${qText}",${val}`);
+            });
+            
+            const total = document.getElementById('total-score-display').textContent;
+            const csvContent = "\uFEFF" + "質問項目,回答\n" + answers.join('\n') + `\n"合計スコア",${total}`;
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", "brief_strength_result.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        async function downloadPDF() {
+            const element = document.getElementById('result-content');
+            const originalBtn = document.querySelector('button[onclick="downloadPDF()"]');
+            originalBtn.innerText = "生成中...";
+            
+            try {
+                const canvas = await html2canvas(element, { scale: 2 });
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jspdf.jsPDF('p', 'mm', 'a4');
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                
+                pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                pdf.save("brief_strength_result.pdf");
+            } catch (err) {
+                alert("PDF生成に失敗しました");
+            } finally {
+                originalBtn.innerText = "PDF保存";
+            }
+        }
+
+        function copyToClipboard() {
+            const score = document.getElementById('total-score-display').textContent;
+            const analysis = document.getElementById('pattern-analysis-text').innerText;
+            
+            // Extract text from advice cards
+            const getCardText = (id) => {
+                const container = document.getElementById(id);
+                if (!container) return "";
+                return Array.from(container.children).map((card, i) => {
+                    const title = card.querySelector('h4').innerText;
+                    return `${i+1}. ${title}`;
+                }).join('\n');
+            };
+
+            const top5 = getCardText('top5-container');
+            const bottom5 = getCardText('bottom5-container');
+            
+            const text = `【ブリーフ・ストレングス尺度 結果】\n合計スコア: ${score}/150点\n\n[強みを活かすヒント Top5]\n${top5}\n\n[成長のポイント]\n${bottom5}\n\n[分析結果]\n${analysis}\n\n#心理テスト #自己理解`;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                alert("結果をクリップボードにコピーしました！");
+            });
+        }
+    </script>
+</body>
+</html>
